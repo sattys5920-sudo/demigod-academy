@@ -1,0 +1,62 @@
+/* 방과후 신화부 — club.html 전용. 본편의 theme.css 와는 디자인이 달라 섞지 않는다. */
+:root{--k:#0c090c;--w:#faf7f5;--r:#ff002e}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--w);color:var(--k);font:500 16px/1.5 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-x:clip;transition:background .15s}
+body[data-s=join],body[data-s=login]{background:#d61f38}
+button,input{font:inherit;color:inherit;border:0;border-radius:0}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--k);outline-offset:3px}
+#pic{position:fixed;inset:0;overflow:hidden}
+#pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+#pic .red{clip-path:polygon(0 100%,100% 100%,100% 100%,0 100%);transition:clip-path .45s cubic-bezier(.7,0,.2,1)}
+[data-s=join] #pic .red,[data-s=login] #pic .red{clip-path:polygon(0 -30%,100% -10%,100% 100%,0 100%)}
+main{position:relative;display:grid;align-items:start}
+section{transition:opacity .2s;grid-area:1/1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:22px 20px 30px}
+h1{margin:0;font:900 min(28.5vw,20vh)/.84 "Noto Serif KR",serif;letter-spacing:-.05em;white-space:nowrap}
+h1 span{display:block;transform:scaleY(1.32);transform-origin:0 0;height:1.13em}
+h1 span+span{margin-left:.3em;color:var(--r)}
+.tag{margin-bottom:22px;display:grid;gap:4px;justify-items:start;margin-left:-20px;font-weight:700}
+.tag span{background:var(--k);color:var(--w);padding:4px 14px 4px 20px}
+.go{height:68px;padding:0 24px;background:var(--k);color:var(--w);font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:space-between;transform:skewX(-10deg);width:calc(100% - 12px);margin:0 6px}
+.go svg{flex:none}.go:hover{background:#322b32}.go:active{transform:skewX(-10deg) translateY(2px)}
+.script{font:34px/1 "Pinyon Script",cursive;margin:0 0 12px}
+h2{margin:0;font:900 50px/1 "Noto Serif KR",serif;letter-spacing:-.04em;transform:scaleY(1.25);transform-origin:0 0;height:1.3em;color:var(--k)}
+.back{background:var(--k);color:var(--w);height:44px;padding:0 16px;font-weight:700;margin-left:-20px;align-self:flex-start;margin-bottom:16px}
+.msg{min-height:26px;margin:10px 0 0;font-weight:700}#join .msg,#login .msg{color:#fff}
+section[inert]{opacity:0;height:0;overflow:hidden;min-height:0;padding-block:0;pointer-events:none}
+[hidden]{display:none!important}
+@media(min-width:760px){#pic{right:auto;width:min(56.3vh,50vw)}main{margin-left:min(56.3vh,50vw);max-width:640px}section{padding:40px}h1{font-size:min(15vw,20vh)}h1 span:first-child{margin-left:-.75em}.tag,.back{margin-left:-40px}.tag span{padding-left:40px}.log{padding-left:56px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.f{display:grid;background:var(--w);padding:12px 16px 6px;margin-bottom:8px}.f span{font-weight:900;font-size:15px}
+.f input,.f textarea{width:100%;background:none;border:0;font:500 18px/1.5 "Gothic A1",sans-serif;color:var(--k);padding:6px 0;resize:none}.f:focus-within{outline:3px solid var(--k);outline-offset:-3px}.f input:focus,.f textarea:focus{outline:0}
+::placeholder{color:#6d656a;opacity:1}
+.plain{background:none;padding:12px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:44px}
+.card{background:var(--w);border:3px solid var(--k);padding:16px 18px;margin-bottom:14px}.card p{margin:0}.card b{font-size:20px;display:block}
+#reveal{position:fixed;inset:0;z-index:3;background:var(--k);color:var(--w);display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:20px}
+#reveal strong{font:900 min(18vw,130px)/1 "Noto Serif KR",serif;letter-spacing:-.05em;transform:scaleY(1.3);color:#ff2447;white-space:nowrap;margin:12px 0}
+#reveal p{margin:0;font-size:18px}#reveal .go{background:var(--w);color:var(--k);width:240px;margin-top:18px}
+@media(prefers-reduced-motion:no-preference){#reveal:not([hidden]) p{animation:f .5s .2s both}#reveal:not([hidden]) strong{animation:s .5s .9s both cubic-bezier(.2,.9,.2,1)}#reveal:not([hidden]) p+p,#reveal:not([hidden]) .go{animation:f .5s 1.6s both}.e.new{animation:u .35s both}}
+@keyframes f{from{opacity:0}}@keyframes s{from{opacity:0;transform:scaleY(2.2)}}@keyframes u{from{opacity:0;transform:translateY(12px)}}
+#log,#admin{background:var(--w);justify-content:flex-start}
+#log{padding-bottom:130px}
+#lines{list-style:none;margin:26px 0 0;padding:0 0 0 26px;position:relative;font-size:17px;line-height:1.7}
+#lines::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:3px;background:var(--r)}
+.e{position:relative;margin:0 0 20px}
+.t::before{content:"";position:absolute;left:-28px;top:7px;width:15px;height:15px;background:var(--r);transform:rotate(45deg)}
+.t{font-weight:900;font-size:18px;margin-top:34px}.t:first-child{margin-top:0}
+.d b{display:block;font-size:15px;font-weight:900}
+.n{background:var(--k);color:var(--w);padding:14px 16px}.n b{display:block;font-size:15px}
+.z{font:900 110px/1 "Noto Serif KR",serif;letter-spacing:-.05em;color:var(--r)}
+.x{font:900 40px/1.25 "Noto Serif KR",serif;letter-spacing:-.04em}
+#nextbar{position:fixed;left:0;right:0;bottom:0;padding:14px 20px 22px;background:var(--w);z-index:2}
+.links{display:flex;flex-wrap:wrap;gap:0 18px;min-height:48px}
+.del{justify-self:start}
+#key{user-select:all;overflow-wrap:anywhere;font-weight:900}
+#rows{display:grid;gap:14px;margin-top:22px}
+.row{border:3px solid var(--k);padding:14px 16px;display:grid;gap:10px}.row b{font-size:20px}.row p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.row div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.row select{font:700 16px "Gothic A1",sans-serif;height:48px;border:2px solid var(--k);border-radius:0;background:var(--w);color:var(--k);padding:0 10px}
+.row div button{height:48px;padding:0 18px;background:var(--k);color:var(--w);font-weight:900}.row div button:disabled{background:#d9d2cf;color:#5b5358;cursor:default}
+@media(min-width:760px){#nextbar{left:min(56.3vh,50vw);right:auto;width:min(640px,calc(100vw - min(56.3vh,50vw)));padding-inline:40px}}
+
+#f .msg:first-of-type{margin:0 0 12px}
+#edit{background:var(--w);padding:12px}

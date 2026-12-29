@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>방과후 신화부</title>
+<meta name="description" content="올림포스 고등학교 13반. 열두 명이 함께하는 열흘.">
+<meta name="theme-color" content="#faf7f5">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&amp;family=Noto+Serif+KR:wght@900&amp;family=Pinyon+Script&amp;display=swap">
+<link rel="stylesheet" href="club.css">
+</head>
+<body data-s="home">
+<div id="pic" aria-hidden="true"><img src="art/club/corridor.png" alt=""><img class="red" src="art/club/corridor-red.png" alt=""></div>
+<main>
+
+<section id="home">
+  <h1><span>방과후</span><span>신화부</span></h1>
+  <div>
+    <div class="tag"><span>올림포스 고등학교 13반</span><span>열두 명, 열흘</span></div>
+    <p class="script" lang="en">follow the red thread</p>
+    <button class="go" id="enter" type="button"><span>입장하기</span><svg width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="#ff002e" stroke-width="4" aria-hidden="true"><path d="M0 10H30M21 1L30 10L21 19"/></svg></button>
+    <p class="msg" id="hm" role="status"></p>
+    <div class="links">
+      <button class="plain" id="tologin" type="button" hidden>이미 가입했어요</button>
+      <button class="plain" id="toadmin" type="button" hidden>관리자 배정 화면</button>
+      <button class="plain" id="logout" type="button" hidden>로그아웃</button>
+    </div>
+  </div>
+</section>
+
+<section id="join" inert>
+  <div><button class="back" type="button">처음으로</button><h2>입부 신청서</h2></div>
+  <form id="f" novalidate>
+    <div id="acct">
+      <label class="f"><span>아이디</span><input type="text" id="id" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label class="f"><span>비밀번호 (6자 이상)</span><input id="pw" type="password" autocomplete="new-password"></label>
+    </div>
+    <label class="f"><span>캐릭터 이름</span><input type="text" id="nm" maxlength="20" autocomplete="off"></label>
+    <label class="f"><span>관리자에게 남길 말 (선택)</span><textarea id="nt" rows="2" maxlength="300" placeholder="성격이나 하고 싶은 역할"></textarea></label>
+    <p class="msg">누구의 후손인지는 관리자가 정해요</p>
+    <button class="go" type="submit"><span>신청하기</span><svg width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="#ff002e" stroke-width="4" aria-hidden="true"><path d="M0 10H30M21 1L30 10L21 19"/></svg></button>
+    <p class="msg" id="jm" role="status"></p>
+  </form>
+</section>
+
+<section id="login" inert>
+  <div><button class="back" type="button">처음으로</button><h2>출석 확인</h2></div>
+  <form id="lf" novalidate>
+    <label class="f"><span>아이디</span><input type="text" id="lid" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label class="f"><span>비밀번호</span><input id="lpw" type="password" autocomplete="current-password"></label>
+    <button class="go" type="submit"><span>로그인</span><svg width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="#ff002e" stroke-width="4" aria-hidden="true"><path d="M0 10H30M21 1L30 10L21 19"/></svg></button>
+    <p class="msg" id="lm" role="status"></p>
+  </form>
+</section>
+
+<section id="wait" inert>
+  <div><button class="back" type="button">처음으로</button><h2>판정 대기</h2></div>
+  <div>
+    <div class="card"><b id="wn"></b><p>관리자가 누구의 후손인지 정하고 있어요. 정해지면 이 화면이 바로 바뀌어요. 나중에 다시 들어와도 돼요.</p></div>
+    <button class="plain" id="edit" type="button">신청서 고치기</button>
+  </div>
+</section>
+
+<section id="log" inert>
+  <div><button class="back" type="button">처음으로</button><h2>13반의 기록</h2></div>
+  <ol id="lines" aria-live="polite"></ol>
+</section>
+
+<section id="admin" inert>
+  <div><button class="back" type="button">처음으로</button><h2>후손 배정</h2></div>
+  <div id="reg" hidden>
+    <p>이 계정은 아직 관리자가 아니에요. 파이어베이스 콘솔의 Firestore에서 <b>club_admins</b> 컬렉션을 만들고, 문서 ID에 아래 번호를 넣은 뒤 새로 고쳐 주세요.</p>
+    <p id="key"></p>
+  </div>
+  <p class="msg" id="am" role="status"></p>
+  <div id="rows"></div>
+</section>
+
+</main>
+<div id="nextbar" hidden><button class="go" id="next" type="button"><span>다음</span><svg width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="#ff002e" stroke-width="4" aria-hidden="true"><path d="M0 10H30M21 1L30 10L21 19"/></svg></button></div>
+<div id="reveal" hidden role="dialog" aria-modal="true" aria-labelledby="rg"><p>너는</p><strong id="rg"></strong><p>의 후손이다</p><button class="go" id="start" type="button"><span>이야기 시작</span><svg width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="#ff002e" stroke-width="4" aria-hidden="true"><path d="M0 10H30M21 1L30 10L21 19"/></svg></button></div>
+<script type="module" src="club.js"></script>
+</body>
+</html>
