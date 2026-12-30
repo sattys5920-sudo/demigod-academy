@@ -3,11 +3,12 @@
      start          시작한 때
      c1, c2 …       고른 것 "선택지|능력치 번호|목표값|신의 힘(0,1)"
      l1_0, l1_1 …   지워진 줄 읽기 "목표값|신의 힘"
+     s0, s1 …       돌이 된 부원 풀어 주기 "그 부원의 uid"
    주사위는 저장된 시각에서 나온다. 누르기 전에는 아무도 모르고, 다시 굴릴 수도 없다. */
 import { kstDay, rng } from './camp-engine.js';
 import { STATS } from './club-stats.js';
 
-export const HELP = 30, BOOST = 20, COST = 10, TIRED = 20, DAY = 86400;
+export const HELP = 30, BOOST = 20, COST = 10, TIRED = 20, DAY = 86400, THAW = 21600;
 export const skill = (name) => STATS.findIndex((s) => s.name === name);
 export const linesOf = (script) => script.filter((x) => x[0] === 'line').map(([, id, god, s, text]) => ({ id, god, s: skill(s), text }));
 export const clamp = (n) => Math.min(95, Math.max(5, Math.floor(n)));
@@ -46,12 +47,29 @@ export function result(log, node) {
   const r = roll(log.uid, id, t), need = clamp(n);
   return { o, opt, s, n: need, b, r, ok: r <= need };
 }
+/* 돌이 된 부원. 돌이 아니면 null, 풀렸으면 by 에 풀어 준 부원(시간이 지나 풀렸으면 이름이 빈 것) */
+export function stoned(script, log, logs, now) {
+  const at = script.find((x) => x[0] === 'stone'), node = at && script.find((x) => x[0] === 'pick' && x[1] === at[1]);
+  const res = node && result(log, node);
+  if (!res || res.ok) return null;
+  const t = log.t[at[1]], s = t.s + THAW;
+  const helped = logs.filter((l) => l.uid !== log.uid).flatMap((l) => Object.keys(l.t).filter((k) => k[0] === 's' && k !== 'start' && l.c[k] === log.uid && l.t[k].s >= t.s).map((k) => ({ uid: l.uid, name: l.name, s: l.t[k].s })))
+    .filter((h) => h.s < s).sort((a, b) => a.s - b.s)[0];
+  return { until: s, by: helped || (now / 1000 >= s ? { uid: '', name: '' } : null) };
+}
 /* 내 이야기를 지금 읽을 수 있는 데까지 편다. 고르지 않은 곳이나 닫힌 셔터에서 멈춘다 */
-export function unfold(script, log, seen, now) {
+export function unfold(script, log, seen, now, logs = []) {
   const out = [];
   for (const x of script) {
     if (x[0] === 'gate') {
       if (seen.size < x[1] && now / 1000 < log.t.start.s + DAY) { out.push(x); return { nodes: out, end: false }; }
+    } else if (x[0] === 'stone') {
+      const st = stoned(script, log, logs, now);
+      if (!st) continue;
+      if (!st.by) { out.push(['stone', st.until]); return { nodes: out, end: false }; }
+      out.push(['p', st.by.name ? `누가 거울을 내밀었다. 거울 속에 내 얼굴이 있었다. 손끝부터 따뜻해졌다. 거울을 든 사람은 ${st.by.name}, 우리 반이었다.` : '아주 긴 꿈을 꾸었다. 눈을 뜨니 손끝부터 따뜻해지고 있었다. 누가 내 어깨에 외투를 걸쳐 놓고 갔다.']);
+    } else if (x[0] === 'more') {
+      if (seen.size >= x[1]) out.push(...x[2]);
     } else if (x[0] === 'pick') {
       const res = result(log, x);
       out.push(['pick', x[1], x[2], res]);
@@ -70,6 +88,7 @@ export function body(max, log, nodes, script) {
   }
   for (const line of linesOf(script)) now[1] -= tries(log, line).filter((t) => t.b).length * COST;
   for (const x of script) if (x[0] === 'pick') { const r = result(log, x); if (r && r.b) now[1] -= COST; }
+  now[1] -= Object.keys(log.t).filter((k) => /^s\d$/.test(k)).length * COST;
   return now.map((n) => Math.max(0, n));
 }
 /* 성공할 확률(100면체가 이 값 이하). now 는 남은 체력·기력·정신력 */

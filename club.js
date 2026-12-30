@@ -56,7 +56,7 @@ const done = () => (progress.pos || 0) >= STORY.length;
 function paintHome() {
   $('enter').firstElementChild.textContent =
     !ready ? '입장하기'
-      : assigned ? (progress.god === assigned.god ? (done() ? '첫째 날로' : '이어 읽기') : '판정 확인하기')
+      : assigned ? (progress.god === assigned.god ? '이어 읽기' : '판정 확인하기')
         : sign ? '판정 기다리기' : '입부 신청하기';
   $('tologin').hidden = !ready || !!uid;
   $('logout').hidden = !uid;

@@ -45,7 +45,7 @@ export default [
 
   /* ES 모듈 — app-auth.js · store.js · profile.js · firebase-init.js */
   {
-    files: ['app-auth.js', 'store.js', 'profile.js', 'firebase-init.js', 'club.js', 'club-story.js', 'camp.js', 'camp-engine.js', 'stat.js', 'club-stats.js', 'ghost.js', 'ghost-engine.js', 'club-points.js', 'story.js', 'club-day.js', 'club-day1.js'],
+    files: ['app-auth.js', 'store.js', 'profile.js', 'firebase-init.js', 'club.js', 'club-story.js', 'camp.js', 'camp-engine.js', 'stat.js', 'club-stats.js', 'ghost.js', 'ghost-engine.js', 'club-points.js', 'story.js', 'club-day.js', 'club-day1.js', 'club-day2.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
