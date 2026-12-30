@@ -1,4 +1,4 @@
-/* 능력치 화면. 포인트는 아지트 기록을 다시 계산해서 얻는다 — 따로 적어 두지 않으니 고칠 수도 없다.
+/* 능력치 화면. 포인트는 처음 받는 것에 아지트 기록을 다시 계산한 것을 더한다 — 따로 적어 두지 않으니 고칠 수도 없다.
    찍은 것은 users/{uid}/club/stats 에, 부원들이 볼 합계는 club_stats/{uid} 에 둔다. */
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import {
@@ -6,18 +6,20 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 import { app, auth } from './firebase-init.js';
 import { replay } from './camp-engine.js';
-import { GROUPS, STATS, BORN, base, next, spent, valid, chance } from './club-stats.js';
+import { STATS, N, START, isBase, isSub, subs, step, born, next, spent, values, valid } from './club-stats.js';
 
 const db = getFirestore(app);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ZERO = STATS.map(() => 0);
+const HINT = '아지트 점수가 오르면 포인트가 생긴다';
 
 let uid = null, god = '', name = '', points = 0, game = null;
-let kept = ZERO, add = [...ZERO], mates = [], tab = 0, busy = false, note = '';
+let kept = ZERO, add = [...ZERO], mates = [], all = false, busy = false, note = '';
+let group = 3, sel = 3;   /* 펼친 바탕, 고른 능력치 */
 
-const cost = () => spent(god, kept.map((n, i) => n + add[i]));
-const left = () => points - cost();
+const cur = () => kept.map((n, i) => n + add[i]);
+const left = () => points - spent(god, cur());
 const staged = () => add.some(Boolean);
 
 /* ── 포인트 ── */
@@ -43,30 +45,46 @@ async function campPoints() {
 }
 
 /* ── 그리기 ── */
-function row(s, i) {
-  const b = base(god)[i], was = b + kept[i], now = was + add[i], up = next(now);
-  const pips = Array.from({ length: 6 }, (_, n) => `<i class="${n < was ? 'on' : n < now ? 'new' : ''}"></i>`).join('');
-  return `<div class="st${add[i] ? ' up' : ''}"><div><b>${s.name}</b>${b === BORN ? '<em>타고남</em>' : ''}<small>${s.about}</small><div class="pips">${pips}<span>${chance(now)}%</span></div></div>
-    <button type="button" class="dn" data-i="${i}" data-n="-1" aria-label="${s.name} 내리기"${add[i] ? '' : ' disabled'}>−</button><strong aria-label="${s.name} ${now}">${now}</strong>
-    <button type="button" data-i="${i}" data-n="1" aria-label="${s.name} 올리기"${up && up <= left() ? '' : ' disabled'}>${up ? `<span>+</span><small>${up}점</small>` : '최고'}</button></div>`;
+const xy = (n, r) => {
+  const a = Math.PI / 3 * n - Math.PI / 2;
+  return [Math.round(Math.cos(a) * r * 10) / 10, Math.round(Math.sin(a) * r * 10) / 10];
+};
+const hex = (f) => [0, 1, 2, 3, 4, 5].map((n) => xy(n, f(n) * 1.08)).join(' ');
+
+/* 회색은 바탕에서 오는 만큼, 검정은 익힌 만큼, 빨강은 방금 올린 만큼 */
+function graph(was, now) {
+  const list = subs(group);
+  const grid = [25, 50, 75, 100].map((l) => `<polygon class="grid" points="${hex(() => l)}"/>`).join('') +
+    list.map((_, n) => `<path class="grid" d="M0 0L${xy(n, 108)}"/>`).join('');
+  const marks = list.map((i, n) => {
+    const p = xy(n, now[i] * 1.08), t = xy(n, n % 3 ? 138 : 130), up = now[i] > was[i];
+    return `<g data-s="${i}" role="button" tabindex="0" aria-pressed="${i === sel}" aria-label="${STATS[i].name} ${now[i]}"${up ? ' class="up"' : ''}>
+      <circle cx="${p[0]}" cy="${p[1]}" r="${i === sel ? 8 : 5}"/><rect x="${t[0] - 34}" y="${t[1] - 21}" width="68" height="42"/>
+      <text x="${t[0]}" y="${t[1] - 3}">${STATS[i].name}</text><text class="v" x="${t[0]}" y="${t[1] + 15}">${now[i]}</text></g>`;
+  }).join('');
+  return `<svg viewBox="-172 -152 344 304" role="group" aria-label="${STATS[group].name} 그래프">${grid}<polygon class="new" points="${hex((n) => now[list[n]])}"/><polygon class="own" points="${hex((n) => was[list[n]])}"/><polygon class="low" points="${hex(() => was[group] / 2)}"/>${marks}</svg>`;
 }
-function classRow(s, i) {
-  const top = mates.filter((m) => m.s[i] > 0).sort((a, b) => b.s[i] - a.s[i]).slice(0, 3);
-  return `<div class="cl"><b>${s.name}</b>${top.length ? `<span>${top.map((m) => `${esc(m.name)} ${m.s[i]}`).join(', ')}</span>` : '<span class="no">아직 없음</span>'}</div>`;
+function classList() {
+  return `<div class="mates">${subs(group).map((i) => {
+    const best = mates.map((m) => [m.s[i], m.name]).sort((a, b) => b[0] - a[0]).slice(0, 3);
+    return `<div><b>${STATS[i].name}</b><span>${best.map(([v, who]) => `${esc(who)} <b>${v}</b>`).join(', ')}</span></div>`;
+  }).join('')}</div>`;
 }
 function draw() {
-  const focus = document.activeElement && document.activeElement.dataset;
-  const f = focus && focus.i !== undefined ? `[data-i="${focus.i}"][data-n="${focus.n}"]` : '';
-  $('t0').setAttribute('aria-pressed', tab === 0);
-  $('t1').setAttribute('aria-pressed', tab === 1);
-  $('list').innerHTML = (tab ? '' : '<p>%는 난이도 10인 일을 주사위 두 개로 해낼 확률이다.</p>') +
-    GROUPS.map((g, k) => `<h3>${g}</h3>${STATS.map((s, i) => Math.floor(i / 3) === k ? (tab ? classRow : row)(s, i) : '').join('')}`).join('');
-  if (f && $('list').querySelector(f)) $('list').querySelector(f).focus({ preventScroll: true });
-  $('bar').hidden = tab === 1;
-  $('pt').textContent = `남은 포인트 ${left()}`;
-  $('hint').textContent = note || (staged() ? '저장하면 바꿀 수 없다' : !game ? '아지트 판이 열리면 생긴다' : '아지트 점수만큼 생긴다');
-  $('undo').hidden = $('save').hidden = !staged();
-  $('undo').disabled = $('save').disabled = busy;
+  const at = document.activeElement && document.activeElement.dataset, key = at && Object.keys(at)[0];
+  const was = values(god, kept), now = values(god, cur()), rest = left(), price = next(god, cur(), sel), st = STATS[sel];
+  const up = (i) => now[i] > was[i] ? ' class="up"' : '';
+  $('pt').innerHTML = `포인트<b>${rest}</b>`;
+  $('class').textContent = all ? '내 능력치' : '13반 보기';
+  const gauges = [0, 1, 2].map((i) => `<button type="button" data-s="${i}" aria-pressed="${i === sel}"${up(i)}><span>${STATS[i].name}<b>${now[i]}</b></span><i><s class="new" style="width:${now[i]}%"></s><s style="width:${was[i]}%"></s></i></button>`).join('');
+  const tabs = [3, 4, 5, 6].map((i) => `<button type="button" data-g="${i}" aria-pressed="${i === group}"${up(i)}>${STATS[i].name}${all ? '' : `<b>${now[i]}</b>`}</button>`).join('');
+  $('body').innerHTML = (all ? '' : `<div class="gauge">${gauges}</div>`) + `<div class="base">${tabs}</div>` + (all ? classList() : `<div class="graph">${graph(was, now)}</div>
+    <div class="pick"><div><b>${st.name}</b>${isSub(sel) && born(god)[sel] ? '<em>타고남</em>' : ''}<small>${st.about}</small></div>
+      <button type="button" class="down" data-n="-1" aria-label="${st.name} 내리기"${add[sel] && !busy ? '' : ' disabled'}>−</button><strong${up(sel)}>${now[sel]}</strong>
+      <button type="button" class="plus" data-n="1" aria-label="${st.name} 올리기, ${price}점"${price && price <= rest && !busy ? '' : ' disabled'}>${price ? `+${step(sel)}<small>${price}점</small>` : '최고'}</button></div>
+    <div class="save"><p role="status">${note || (staged() ? '저장하면 바꿀 수 없다' : HINT)}</p>${staged() ? `<button type="button" id="undo"${busy ? ' disabled' : ''}>되돌리기</button><button type="button" id="save"${busy ? ' disabled' : ''}>저장하기</button>` : ''}</div>`);
+  const again = key && $('body').querySelector(`[data-${key}="${at[key]}"]:not([disabled])`);
+  if (again) again.focus({ preventScroll: true });
 }
 
 /* ── 저장 ── */
@@ -75,11 +93,11 @@ async function save() {
   busy = true;
   note = '저장하고 있어요';
   draw();
-  const v = kept.map((n, i) => n + add[i]);
+  const v = cur();
   try {
-    const w = writeBatch(db), b = base(god);
+    const w = writeBatch(db);
     w.set(doc(db, 'users', uid, 'club', 'stats'), { god, v: v.join() });
-    w.set(doc(db, 'club_stats', uid), { name, s: v.map((n, i) => n + b[i]).join(), at: serverTimestamp() });
+    w.set(doc(db, 'club_stats', uid), { name, s: values(god, v).join(), at: serverTimestamp() });
     await w.commit();
     kept = v;
     add = [...ZERO];
@@ -94,29 +112,41 @@ async function save() {
 
 async function loadMates() {
   const q = await getDocs(collection(db, 'club_stats'));
-  mates = q.docs.map((d) => ({ name: d.data().name, s: d.data().s.split(',').map(Number) }));
+  mates = q.docs.map((d) => ({ name: d.data().name, s: d.data().s.split(',').map(Number) })).filter((m) => m.s.length === N);
 }
 
-$('list').onclick = (e) => {
-  const t = e.target.closest('[data-i]');
+$('body').onclick = (e) => {
+  const t = e.target.closest('button,[data-s]');
   if (!t || t.disabled || busy) return;
-  add[t.dataset.i] += Number(t.dataset.n);
+  const d = t.dataset;
+  if (t.id === 'save') { save(); return; }
+  if (t.id === 'undo') add = [...ZERO];
+  else if (d.s) sel = Number(d.s);
+  else if (d.g) group = sel = Number(d.g);
+  else if (d.n) add[sel] += Number(d.n);
   note = '';
   draw();
 };
-$('undo').onclick = () => { add = [...ZERO]; note = ''; draw(); };
-$('save').onclick = save;
-$('t0').onclick = () => { tab = 0; draw(); };
-$('t1').onclick = async () => {
-  tab = 1;
+$('body').onkeydown = (e) => {
+  if ((e.key !== 'Enter' && e.key !== ' ') || !e.target.closest('g[data-s]')) return;
+  e.preventDefault();
+  e.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+};
+$('class').onclick = async () => {
+  if (!all) {
+    try { await loadMates(); } catch (err) { console.error('[stat]', err); note = '13반을 불러오지 못했어요.'; draw(); return; }
+  }
+  all = !all;
+  if (!all && !isBase(sel)) sel = group;
+  $('class').setAttribute('aria-pressed', all);
   draw();
-  try { await loadMates(); draw(); } catch (err) { console.error('[stat]', err); }
 };
 
 /* ── 연결 ── */
 function stop(text) {
   $('who').textContent = text;
-  $('body').hidden = $('bar').hidden = true;
+  $('body').textContent = '';
+  $('pt').hidden = $('class').hidden = true;
 }
 async function load() {
   const mine = uid;
@@ -126,8 +156,10 @@ async function load() {
   if (!a.exists() || !s.exists()) { stop('누구의 후손인지 정해지면 능력치가 생겨요.'); return; }
   const prog = await getDoc(doc(db, 'users', mine, 'club', 'progress'));
   if (!prog.exists() || prog.data().god !== a.data().god) { stop('신화부 첫 화면에서 판정을 먼저 확인해 주세요.'); return; }
-  points = await campPoints();
+  const camp = await campPoints();
   if (mine !== uid) return;
+  points = START + camp;
+  if (god !== a.data().god) group = sel = 3 + born(a.data().god).slice(3, 7).indexOf(50);
   god = a.data().god;
   name = s.data().name;
   const v = saved.exists() ? valid(god, saved.data(), points) : ZERO;
@@ -135,13 +167,13 @@ async function load() {
   add = [...ZERO];
   note = v ? '' : '판이나 후손이 바뀌어서 다시 나눈다';
   $('who').textContent = `${name}, ${god}의 후손`;
-  $('body').hidden = false;
+  $('pt').hidden = $('class').hidden = false;
   draw();
   /* 처음 들어왔으면 타고난 능력치부터 반에 알린다 */
   if (!saved.exists()) {
     const w = writeBatch(db);
     w.set(doc(db, 'users', uid, 'club', 'stats'), { god, v: ZERO.join() });
-    w.set(doc(db, 'club_stats', uid), { name, s: base(god).join(), at: serverTimestamp() });
+    w.set(doc(db, 'club_stats', uid), { name, s: values(god, ZERO).join(), at: serverTimestamp() });
     w.commit().catch((err) => console.warn('[stat]', err));
   }
 }

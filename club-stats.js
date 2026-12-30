@@ -1,42 +1,59 @@
-/* 능력치 규칙 — 화면도 저장소도 모른다. 이야기의 주사위 판정도 여기 숫자를 쓴다.
-   찍은 만큼(v)만 저장하고, 타고난 만큼(BASE)은 후손에서 나온다. */
-export const GROUPS = ['힘', '기교', '지혜', '마음'];
-
-/* 셋씩 한 묶음. 신 하나가 능력치 하나를 타고난다. */
+/* 능력치 규칙 — 화면도 저장소도 모른다. 이야기의 판정(100면체 주사위가 값 이하면 성공)도 여기 숫자를 쓴다.
+   저장하는 것은 몇 번 올렸는지(v)뿐이고, 타고난 만큼은 후손에서 나온다.
+   번호: 0~2 줄어드는 것, 3~6 바탕, 7~30 서브(바탕마다 여섯, 신마다 둘). */
+export const GODS = ['제우스', '포세이돈', '아레스', '헤파이스토스', '헤르메스', '아르테미스',
+  '아테나', '아폴론', '데메테르', '헤라', '아프로디테', '디오니소스'];
+const ALL = '10 올리면 서브 여섯 개가 5씩 오른다';
 export const STATS = [
-  { name: '담력', god: '제우스', about: '겁나는 일에 먼저 나선다' },
-  { name: '체력', god: '포세이돈', about: '오래 버티고 멀리 헤엄친다' },
-  { name: '완력', god: '아레스', about: '밀고 들고 부순다' },
-  { name: '손재주', god: '헤파이스토스', about: '고치고 만들고 연다' },
-  { name: '민첩', god: '헤르메스', about: '빨리 달리고 몰래 지나간다' },
-  { name: '관찰', god: '아르테미스', about: '흔적과 숨은 것을 찾는다' },
-  { name: '논리', god: '아테나', about: '앞뒤를 맞추고 약점을 짚는다' },
-  { name: '직감', god: '아폴론', about: '일어날 일을 미리 느낀다' },
-  { name: '지식', god: '데메테르', about: '풀, 약, 옛이야기를 안다' },
-  { name: '의지', god: '헤라', about: '흔들리지 않고 약속을 지킨다' },
-  { name: '말솜씨', god: '아프로디테', about: '마음을 움직이고 달랜다' },
-  { name: '연기', god: '디오니소스', about: '속이고 흉내 내고 둘러댄다' }
-];
-export const BORN = 3, MAX = 6;
-const COST = [0, 1, 1, 1, 2, 2, 3];   /* 그 숫자가 되는 데 드는 포인트 */
+  ['체력', '다치면 줄어든다'], ['기력', '신의 힘을 쓸 때 든다'], ['정신력', '무서운 것을 보면 줄어든다'],
+  ['근력', ALL], ['민첩', ALL], ['지능', ALL], ['매력', ALL],
+  ['위협', '겁을 줘서 물러나게 한다'], ['운동', '달리고 뛰고 기어오른다'],
+  ['수영', '물속에서 움직인다'], ['버티기', '아픔과 추위를 견딘다'],
+  ['격투', '맨손으로 싸운다'], ['투척', '던져서 맞힌다'],
+  ['손재주', '작고 섬세한 일을 한다'], ['기계 수리', '고장 난 것을 고친다'],
+  ['은신', '들키지 않고 지나간다'], ['자물쇠', '잠긴 것을 연다'],
+  ['사격', '멀리서 쏘아 맞힌다'], ['추적', '발자국을 따라간다'],
+  ['전략', '약점과 순서를 짚는다'], ['자료 조사', '책과 기록에서 찾아낸다'],
+  ['의학', '다친 사람을 치료한다'], ['신화학', '신과 괴물을 알아본다'],
+  ['식물학', '풀과 나무를 읽는다'], ['관찰', '숨은 것을 알아챈다'],
+  ['심리학', '숨긴 마음을 읽는다'], ['지휘', '여럿을 움직이게 한다'],
+  ['설득', '말로 마음을 돌린다'], ['매혹', '호감을 산다'],
+  ['연기', '다른 사람인 척한다'], ['거짓말', '들키지 않게 둘러댄다']
+].map(([name, about]) => ({ name, about }));
 
-export const base = (god) => STATS.map((s) => s.god === god ? BORN : 0);
-export const next = (level) => level < MAX ? COST[level + 1] : 0;
+export const N = STATS.length, START = 10;
+export const isBase = (i) => i > 2 && i < 7;
+export const isSub = (i) => i > 6;
+export const baseOf = (i) => 3 + Math.floor((i - 7) / 6);
+export const subs = (b) => [0, 1, 2, 3, 4, 5].map((n) => 7 + (b - 3) * 6 + n);
+export const step = (i) => isBase(i) ? 10 : 5;
+const top = (i) => isSub(i) ? 50 : 100;   /* 서브는 바탕의 절반에 익힌 만큼(최고 50)을 더한다 */
+
+export function born(god) {
+  const k = GODS.indexOf(god);
+  return STATS.map((_, i) => i < 3 ? 50 : isBase(i) ? (i === 3 + Math.floor(k / 3) ? 50 : 40) : Math.floor((i - 7) / 2) === k ? 30 : 0);
+}
+/* 이만큼일 때 한 번 더 올리는 값. 0 이면 끝까지 올린 것이다. */
+function price(i, own) {
+  if (own >= top(i)) return 0;
+  if (!isSub(i)) return isBase(i) ? 3 : 1;
+  return own < 30 ? 1 : own < 40 ? 2 : 3;
+}
+export const next = (god, v, i) => price(i, born(god)[i] + v[i] * step(i));
 export function spent(god, v) {
   let n = 0;
-  base(god).forEach((b, i) => { for (let l = b + 1; l <= b + v[i]; l++) n += COST[l]; });
+  born(god).forEach((b, i) => { for (let k = 0; k < v[i]; k++) n += price(i, b + k * step(i)); });
   return n;
+}
+/* 화면에 보이고 판정에 쓰는 0~100 */
+export function values(god, v) {
+  const own = born(god).map((b, i) => b + v[i] * step(i));
+  return own.map((x, i) => isSub(i) ? x + own[baseOf(i)] / 2 : x);
 }
 /* 저장된 것이 지금 후손과 포인트에 맞지 않으면 처음부터 다시 나눈다 */
 export function valid(god, saved, points) {
   if (!saved || saved.god !== god) return null;
-  const v = String(saved.v).split(',').map(Number), b = base(god);
-  if (v.length !== STATS.length || !v.every((n, i) => Number.isInteger(n) && n >= 0 && b[i] + n <= MAX)) return null;
+  const v = String(saved.v).split(',').map(Number), b = born(god);
+  if (v.length !== N || !v.every((n, i) => Number.isInteger(n) && n >= 0 && b[i] + n * step(i) <= top(i))) return null;
   return spent(god, v) <= points ? v : null;
-}
-/* 주사위 두 개 + 능력치가 난이도 이상일 확률(%) */
-export function chance(level, need = 10) {
-  let n = 0;
-  for (let a = 1; a < 7; a++) for (let b = 1; b < 7; b++) if (a + b + level >= need) n++;
-  return Math.round(n / 36 * 100);
 }

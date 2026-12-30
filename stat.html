@@ -15,16 +15,11 @@
 <div id="pic" aria-hidden="true"><img src="art/club/corridor.png" alt=""></div>
 <main>
 <section id="stat">
-  <a class="back" href="club.html">신화부로</a>
-  <h2>능력치</h2>
-  <p id="who">불러오고 있어요</p>
-  <div id="body" hidden>
-    <div class="tabs"><button id="t0" type="button" aria-pressed="true">나</button><button id="t1" type="button" aria-pressed="false">13반</button></div>
-    <div id="list"></div>
-  </div>
+  <div class="nav"><a class="back" href="club.html">신화부로</a><button id="class" type="button" aria-pressed="false" hidden>13반 보기</button></div>
+  <div class="top"><div><h1>능력치</h1><p id="who">불러오고 있어요</p></div><p id="pt" hidden></p></div>
+  <div id="body"></div>
 </section>
 </main>
-<div id="bar" hidden><p><span id="pt"></span><span id="hint" role="status"></span></p><button id="undo" type="button">되돌리기</button><button id="save" type="button">저장하기</button></div>
 <script type="module" src="stat.js"></script>
 </body>
 </html>
