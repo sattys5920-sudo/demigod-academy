@@ -53,6 +53,7 @@ function paintHome() {
         : sign ? '판정 기다리기' : '입부 신청하기';
   $('tologin').hidden = !ready || !!uid;
   $('logout').hidden = !uid;
+  $('tocamp').hidden = !(isAdmin || (assigned && progress.god === assigned.god));
   $('toadmin').hidden = !(isAdmin || (wantAdmin && uid));
 }
 

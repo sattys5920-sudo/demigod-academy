@@ -124,6 +124,40 @@ service cloud.firestore {
              '아프로디테', '디오니소스'];
     }
 
+    /* ── 아지트 (camp.html) ─────────────────────────
+       now 는 지금 하는 판(번호 · 시작 시각 · 명단)이고 관리자만 연다.
+       moves 는 "누가 언제 무엇을 했다"는 기록이다. 덧붙이기만 되고 고치거나 지울 수 없다.
+       시각은 서버 것이어야 한다 — 주사위와 하루 한 번이 여기서 나온다.
+       수가 규칙에 맞는지는 camp-engine.js 가 다시 계산하면서 거른다. */
+    function isClubMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/club_assign/$(request.auth.uid));
+    }
+    match /club_camp/{game} {
+      allow get: if isClubMember() || isClubAdmin();
+      allow create, update: if game == 'now' && isClubAdmin()
+        && request.resource.data.keys().hasOnly(['id', 'at', 'roster'])
+        && request.resource.data.id is string
+        && request.resource.data.id.matches('^[A-Za-z0-9]{8,40}$')
+        && request.resource.data.at is timestamp
+        && request.resource.data.roster is list
+        && request.resource.data.roster.size() <= 12;
+      allow list, delete: if false;
+
+      match /moves/{move} {
+        allow read: if isClubMember() || isClubAdmin();
+        allow create: if isClubMember() && game != 'now'
+          && request.resource.data.keys().hasOnly(['by', 'at', 'k', 'a'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.at == request.time
+          && request.resource.data.k in ['start', 'in', 'roll', 'toss', 'rob', 'build',
+               'bank', 'play', 'post', 'pull', 'take']
+          && request.resource.data.a is string
+          && request.resource.data.a.matches('^[0-9,-]{0,30}$');
+        allow update, delete: if false;
+      }
+    }
+
     /* 그 밖은 전부 막는다 */
     match /{document=**} {
       allow read, write: if false;

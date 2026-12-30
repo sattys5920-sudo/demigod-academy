@@ -1,0 +1,63 @@
+/* 아지트 — camp.html 전용 */
+:root{--k:#121014;--w:#f3f0ee;--s:#1b1117;--m:#c4b3b8;--y:#380d17}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--y);color:var(--w);font:500 15px/1.5 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:var(--s);border-radius:6px;padding:0}
+button:focus-visible,a:focus-visible,g:focus-visible{outline:3px solid #fff;outline-offset:1px}
+a{color:inherit}
+.main{background:var(--w);color:var(--k)}
+.load{padding:40vh 20px 0;margin:0;text-align:center}
+.home{max-width:480px;margin:0 auto;padding:0 16px 40px}
+.cover{height:230px;margin:0 -16px;background:linear-gradient(transparent 60%,var(--y)),url("art/club/yard.webp") 100% 0/130% auto}
+h1{font:900 46px/1.1 "Noto Serif KR",serif;letter-spacing:-.06em;margin:22px 0 6px}
+h2{font-size:15px;font-weight:700;margin:22px 0 8px;color:var(--m)}
+.home p{margin:0 0 8px}
+ol{padding-left:20px;margin:0}
+li{margin:5px 0}
+.full{display:grid;place-items:center;width:100%;min-height:52px;font-weight:900;font-size:17px;margin-top:12px;border-radius:6px;text-decoration:none}
+a.full{background:var(--s)}
+.game{max-width:480px;margin:0 auto;padding:0 6px;min-height:100vh;min-height:100dvh;background:linear-gradient(transparent 300px,var(--y) 440px),url("art/club/yard.webp") 100% 0/125% auto no-repeat}
+.play{padding-top:54px}
+.top{display:flex;gap:14px;align-items:center;height:46px;padding:0 4px;color:var(--m);font-variant-numeric:tabular-nums;text-shadow:0 0 4px #000}
+.top b{color:var(--w);font-weight:900}
+.top a{text-decoration:none;color:var(--w);line-height:44px;padding:0 4px}
+.top button{margin-left:auto;padding:0 14px;min-height:40px;color:var(--w)}
+.bd{display:block;width:100%;height:auto;touch-action:manipulation}
+.bd text{font-family:"Gothic A1",sans-serif;font-weight:900;text-anchor:middle;pointer-events:none}
+.bd .tx text{fill:#fbf4ee;font-weight:400}
+.bd .tg,.bd [data-o]{cursor:pointer}
+.side{display:grid;gap:8px;padding:8px 2px 14px}
+.side p{margin:0 0 4px}
+.hand{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.rs{display:flex;flex-wrap:wrap;place-content:center;align-items:center;gap:2px 5px;min-height:62px;border-radius:6px;background:var(--s);font-size:14px;line-height:1.2;color:var(--w)}
+.rs i{width:24px;height:28px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.rs b{font-size:21px;font-weight:500;min-width:13px}
+.rs span,.rs em{width:100%;text-align:center;font-style:normal;font-weight:700}
+.rs em{font-size:13px;font-weight:500;color:var(--m)}
+.rs.no{background:rgb(27 17 23/60%);color:#a08f95}
+.rs.no i{opacity:.4}
+.rs[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.acts.o1{grid-template-columns:1fr}
+.acts button{min-height:50px;font-weight:700;line-height:1.25;padding:5px 8px}
+.acts small{display:block;font-size:13px;font-weight:500;opacity:.8}
+.acts button:disabled{color:#a08f95;background:rgb(27 17 23/60%);cursor:default}
+.busy button,.busy .tg{pointer-events:none}
+.say h3{font-size:18px;font-weight:900;margin:0 0 2px}
+.lst{display:grid;gap:5px}
+.lst>*{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--s);border-radius:6px;padding:9px 12px;text-align:left;width:100%}
+.lst .me{color:#ff8b9b}
+.lst span+span{text-align:right}
+.lst button:disabled{color:#a08f95;cursor:default}
+.dice{display:inline-flex;gap:6px;vertical-align:middle;margin-right:8px}
+.dice i{width:34px;height:34px;border-radius:6px;background:var(--w);color:var(--k);font:900 20px/34px "Gothic A1",sans-serif;text-align:center}
+.ck{position:sticky;bottom:0;background:var(--y);padding:6px 0 8px}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100vw - 32px);background:#000;color:#fff;padding:10px 16px;border-radius:6px;font-weight:700;z-index:3}
+#toast:empty{display:none}
+@media(min-width:900px){
+.game{max-width:none;padding:0 max(20px,calc(50vw - 590px));background:url("art/club/yard.webp") 50% 0/cover no-repeat}
+.play{padding-top:0;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0 28px;align-items:center}
+.bd{max-height:calc(100dvh - 60px)}
+.side{padding:14px;background:rgb(18 9 14/90%);border-radius:10px;max-height:calc(100dvh - 70px);overflow:auto}
+.ck{position:static;background:none}
+}

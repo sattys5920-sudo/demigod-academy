@@ -6,7 +6,7 @@
     "lint": "npm run lint:js && npm run lint:css && npm run lint:html && npm run lint:refs",
     "lint:js": "eslint .",
     "lint:css": "stylelint \"*.css\"",
-    "lint:html": "html-validate app.html index.html setup.html club.html",
+    "lint:html": "html-validate app.html index.html setup.html club.html camp.html",
     "lint:refs": "node tools/check-refs.mjs"
   },
   "devDependencies": {
