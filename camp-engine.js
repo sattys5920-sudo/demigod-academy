@@ -337,10 +337,14 @@ export function replay(game, moves, now) {
   const g = newGame(`${game.id}/${game.s}`), first = kstDay(game.s * 1000);
   const who = new Map(game.roster.map((r, i) => [r.uid, i]));
   g.res = new Map();
+  /* best 는 지금까지 가장 높았던 점수. 능력치 포인트가 여기서 나온다 — 점수가 내려가도 줄지 않는다. */
+  for (const p of g.p) p.best = 0;
   const order = [...moves].sort((x, y) => x.s - y.s || x.ns - y.ns || (x.id < y.id ? -1 : 1));
   for (const m of order) {
     advance(g, kstDay(m.s * 1000) - first + 1);
-    g.res.set(m.id, who.has(m.by) ? apply(g, who.get(m.by), m) : null);
+    const r = who.has(m.by) ? apply(g, who.get(m.by), m) : null;
+    g.res.set(m.id, r);
+    if (r) g.p.forEach((p, i) => { p.best = Math.max(p.best, score(g, i)); });
   }
   advance(g, kstDay(now) - first + 1);
   return g;

@@ -27,7 +27,7 @@ const RULES = [
   '짓기와 교환은 하루 중 언제든 몇 번이든 한다. 아지트끼리는 통로 두 칸 이상 떨어져야 한다.',
   '7이 나오면 물건은 없다. 8개 이상 쥔 사람은 절반을 버리고, 굴린 사람이 당직 선생님을 옮겨 한 개를 빼앗는다. 당직이 선 방에서는 물건이 나오지 않는다.',
   '아지트 1점, 동아리방 2점, 비밀 기록 1점. 다섯 칸부터 가장 긴 통로와 세 번부터 가장 많은 망보기는 2점씩이다.',
-  '날짜는 자정에 바뀐다. 열흘이 지나면 점수만큼 능력치 포인트를 받는다.'
+  '날짜는 자정에 바뀌고 열흘째에 끝난다. 점수가 오를 때마다 능력치 포인트를 받는다.'
 ];
 
 /* 판의 상태 */
@@ -189,7 +189,7 @@ function shut() {
 const close = [['닫기', shut, 0]];
 
 function next() {
-  if (g.day > DAYS) { say('열흘이 끝났다', `${me < 0 ? '' : `<p>내 점수는 <b>${score(g, me)}점</b>이다.</p>`}${ranks()}`, adminButtons(), next); return; }
+  if (g.day > DAYS) { say('열흘이 끝났다', `${me < 0 ? '' : `<p>내 점수는 <b>${score(g, me)}점</b>이다.</p>`}${ranks()}`, [...(me < 0 ? [] : [['능력치 올리기', () => { location.href = 'stat.html'; }]]), ...adminButtons()], next); return; }
   if (me < 0) { draw(); return; }
   const p = mine();
   if (p.start < 2) placeHut();

@@ -158,6 +158,19 @@ service cloud.firestore {
       }
     }
 
+    /* ── 능력치 (stat.html) ─────────────────────────
+       부원들이 서로 보는 이름과 열두 숫자. 무엇을 찍었는지는 users/{uid}/club/stats 에 둔다. */
+    match /club_stats/{uid} {
+      allow read: if isClubMember() || isClubAdmin();
+      allow create, update: if isMe(uid) && isClubMember()
+        && request.resource.data.keys().hasOnly(['name', 's', 'at'])
+        && request.resource.data.name == get(/databases/$(database)/documents/club_signups/$(uid)).data.name
+        && request.resource.data.s is string
+        && request.resource.data.s.matches('^[0-6](,[0-6]){11}$')
+        && request.resource.data.at == request.time;
+      allow delete: if isClubAdmin();
+    }
+
     /* 그 밖은 전부 막는다 */
     match /{document=**} {
       allow read, write: if false;

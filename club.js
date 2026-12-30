@@ -54,6 +54,7 @@ function paintHome() {
   $('tologin').hidden = !ready || !!uid;
   $('logout').hidden = !uid;
   $('tocamp').hidden = !(isAdmin || (assigned && progress.god === assigned.god));
+  $('tostat').hidden = !(assigned && progress.god === assigned.god);
   $('toadmin').hidden = !(isAdmin || (wantAdmin && uid));
 }
 
