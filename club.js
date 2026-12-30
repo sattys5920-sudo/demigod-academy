@@ -36,25 +36,33 @@ function reason(err) {
 }
 
 /* ── 화면 ─────────────────────────────────── */
+function paintNext(name) {
+  $('nextbar').hidden = name !== 'log';
+  $('next').hidden = pos >= STORY.length;
+  $('today').hidden = pos < STORY.length;
+}
 function show(name) {
   screen = name;
   document.body.dataset.s = name;
   for (const s of document.querySelectorAll('section')) s.inert = s.id !== name;
-  $('nextbar').hidden = name !== 'log' || pos >= STORY.length;
+  paintNext(name);
   $('reveal').hidden = true;
   $('acct').hidden = !!uid;
   if (name !== 'log') scrollTo(0, 0);
 }
 
+const done = () => (progress.pos || 0) >= STORY.length;
+
 function paintHome() {
   $('enter').firstElementChild.textContent =
     !ready ? '입장하기'
-      : assigned ? (progress.god === assigned.god ? '이어 읽기' : '판정 확인하기')
+      : assigned ? (progress.god === assigned.god ? (done() ? '첫째 날로' : '이어 읽기') : '판정 확인하기')
         : sign ? '판정 기다리기' : '입부 신청하기';
   $('tologin').hidden = !ready || !!uid;
   $('logout').hidden = !uid;
   $('tocamp').hidden = !(isAdmin || (assigned && progress.god === assigned.god));
   $('toghost').hidden = $('tostat').hidden = !(assigned && progress.god === assigned.god);
+  $('tolog').hidden = $('tostat').hidden || !done();
   $('toadmin').hidden = !(isAdmin || (wantAdmin && uid));
 }
 
@@ -63,7 +71,7 @@ function enter() {
   if (!ready) { wantEnter = true; say('hm', '부원 명단을 확인하고 있어요'); return; }
   wantEnter = false;
   say('hm', '');
-  if (assigned) { if (progress.god === assigned.god) openLog(); else reveal(); }
+  if (assigned) { if (progress.god !== assigned.god) reveal(); else if (done()) location.href = 'story.html'; else openLog(); }
   else if (sign) { say('wn', sign.name); show('wait'); }
   else { show('join'); $(uid ? 'nm' : 'id').focus({ preventScroll: true }); }
 }
@@ -115,7 +123,7 @@ $('next').onclick = () => {
   progress = { ...progress, pos };
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveProgress, 700);
-  $('nextbar').hidden = pos >= STORY.length;
+  paintNext(screen);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   scrollTo({ top: document.documentElement.scrollHeight, behavior: calm ? 'auto' : 'smooth' });
 };
@@ -126,6 +134,8 @@ $('enter').onclick = enter;
 $('tologin').onclick = () => { show('login'); $('lid').focus({ preventScroll: true }); };
 $('logout').onclick = async () => { if (saveTimer) saveProgress(); await signOut(auth); show('home'); };
 for (const b of document.querySelectorAll('.back')) b.onclick = () => { show('home'); paintHome(); };
+$('tolog').onclick = openLog;
+$('today').onclick = () => { if (saveTimer) saveProgress(); };
 $('edit').onclick = () => { $('nm').value = sign.name; $('nt').value = sign.note || ''; show('join'); };
 
 $('f').onsubmit = async (e) => {

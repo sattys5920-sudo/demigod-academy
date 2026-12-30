@@ -17,7 +17,7 @@ h1 span+span{margin-left:.3em;color:var(--r)}
 .tag{margin-bottom:22px;display:grid;gap:4px;justify-items:start;margin-left:-20px;font-weight:700}
 .tag span{background:var(--k);color:var(--w);padding:4px 14px 4px 20px}
 .go{height:68px;padding:0 24px;background:var(--k);color:var(--w);font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:space-between;transform:skewX(-10deg);width:calc(100% - 12px);margin:0 6px}
-.go svg{flex:none}.go:hover{background:#322b32}.go:active{transform:skewX(-10deg) translateY(2px)}
+a.go{text-decoration:none}.go svg{flex:none}.go:hover{background:#322b32}.go:active{transform:skewX(-10deg) translateY(2px)}
 .script{font:34px/1 "Pinyon Script",cursive;margin:0 0 12px}
 h2{margin:0;font:900 50px/1 "Noto Serif KR",serif;letter-spacing:-.04em;transform:scaleY(1.25);transform-origin:0 0;height:1.3em;color:var(--k)}
 .back{background:var(--k);color:var(--w);height:44px;padding:0 16px;font-weight:700;margin-left:-20px;align-self:flex-start;margin-bottom:16px}

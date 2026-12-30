@@ -208,6 +208,32 @@ service cloud.firestore {
       allow delete: if isClubAdmin();
     }
 
+    /* ── 이야기 (story.html) ────────────────────────
+       하루마다 부원 한 명에 문서 하나. t 는 한 일의 시각, c 는 고른 내용이고 한 번에 하나씩 덧붙기만 한다.
+       주사위는 저장된 시각에서 나오므로(club-day.js) 다시 굴리거나 미리 볼 수 없다. */
+    match /club_day/{day}/by/{uid} {
+      function was() { return resource.data; }
+      function now() { return request.resource.data; }
+      function real() {
+        return now().name == get(/databases/$(database)/documents/club_signups/$(uid)).data.name
+          && now().god == get(/databases/$(database)/documents/club_assign/$(uid)).data.god;
+      }
+      allow read: if isClubMember() || isClubAdmin();
+      allow delete: if isClubAdmin();
+      allow create: if isMe(uid) && isClubMember() && day in ['1']
+        && now().keys().hasOnly(['name', 'god', 'k', 't', 'c']) && real()
+        && now().k == 'start' && now().c == { 'start': 'go' }
+        && now().t.keys().hasOnly(['start']) && now().t.start == request.time;
+      allow update: if isMe(uid) && isClubMember() && (
+        (now().diff(was()).affectedKeys().hasOnly(['name', 'god']) && real())
+        || (now().diff(was()).affectedKeys().hasOnly(['k', 't', 'c'])
+          && now().k.matches('^(c[0-9]{1,2}|l[0-9]{1,2}_[0-9])$') && !(now().k in was().t)
+          && now().t.diff(was().t).affectedKeys() == [now().k].toSet() && now().t[now().k] == request.time
+          && now().c.diff(was().c).affectedKeys() == [now().k].toSet()
+          && now().c[now().k].matches('^[0-9]{1,3}([|][0-9]{1,3}){1,3}$'))
+      );
+    }
+
     /* 그 밖은 전부 막는다 */
     match /{document=**} {
       allow read, write: if false;

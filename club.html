@@ -23,6 +23,7 @@
     <p class="msg" id="hm" role="status"></p>
     <div class="links">
       <button class="plain" id="tologin" type="button" hidden>이미 가입했어요</button>
+      <button class="plain" id="tolog" type="button" hidden>지난 기록</button>
       <a class="plain" id="tocamp" href="camp.html" hidden>아지트</a>
       <a class="plain" id="toghost" href="ghost.html" hidden>잡귀 퇴치</a>
       <a class="plain" id="tostat" href="stat.html" hidden>능력치</a>
@@ -81,7 +82,7 @@
 </section>
 
 </main>
-<div id="nextbar" hidden><button class="go" id="next" type="button"><span>다음</span><svg width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="#ff002e" stroke-width="4" aria-hidden="true"><path d="M0 10H30M21 1L30 10L21 19"/></svg></button></div>
+<div id="nextbar" hidden><a class="go" id="today" href="story.html" hidden><span>첫째 날 시작</span><svg width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="#ff002e" stroke-width="4" aria-hidden="true"><path d="M0 10H30M21 1L30 10L21 19"/></svg></a><button class="go" id="next" type="button"><span>다음</span><svg width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="#ff002e" stroke-width="4" aria-hidden="true"><path d="M0 10H30M21 1L30 10L21 19"/></svg></button></div>
 <div id="reveal" hidden role="dialog" aria-modal="true" aria-labelledby="rg"><p>너는</p><strong id="rg"></strong><p>의 후손이다</p><button class="go" id="start" type="button"><span>이야기 시작</span><svg width="34" height="20" viewBox="0 0 34 20" fill="none" stroke="#ff002e" stroke-width="4" aria-hidden="true"><path d="M0 10H30M21 1L30 10L21 19"/></svg></button></div>
 <script type="module" src="club.js"></script>
 </body>
