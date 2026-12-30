@@ -1,0 +1,85 @@
+/* 잡귀 퇴치 — ghost.html 전용 */
+:root{--k:#121014;--w:#f3f0ee;--r:#d61f38;--s:#242027;--m:#a59da5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--k);color:var(--w);font:500 15px/1.5 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:var(--s);border-radius:6px}
+button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.t{width:1em;height:1em;flex:none;display:block}
+a{color:inherit}
+.load{padding:40vh 20px 0;margin:0;text-align:center}
+.home{max-width:480px;margin:0 auto;padding:0 16px 40px}
+.cover{height:210px;margin:0 -16px;background:url("art/club/ghost-1.webp") 50% 1%/100% auto}
+h1{font:900 46px/1.1 "Noto Serif KR",serif;letter-spacing:-.06em;margin:22px 0 4px}
+h2{font-size:15px;font-weight:700;margin:22px 0 8px;color:var(--m)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg small{display:block;font-size:13px;font-weight:400;opacity:.75}.seg button{min-height:48px;font-weight:700;font-size:16px}
+.seg [aria-pressed=true],.main{background:var(--w)!important;color:var(--k)}
+ol{padding-left:20px;margin:0}
+li{margin:4px 0}
+.full{display:grid;place-items:center;text-decoration:none;width:100%;background:var(--s);border-radius:6px;min-height:52px;font-weight:900;font-size:17px;margin-top:10px}
+.roles{display:grid;gap:6px;margin-top:14px}
+.roles div{background:var(--s);border-radius:6px;padding:13px 15px}
+.roles b{font-size:17px;font-weight:900;display:block}
+.game{max-width:480px;margin:0 auto;padding:0 6px}
+.top{display:flex;gap:14px;align-items:center;height:42px;padding:0 4px;color:var(--m);font-variant-numeric:tabular-nums}
+.top b{color:var(--w);font-weight:900}.top .hot b{color:#ff7186}
+.seal{display:flex;gap:6px;margin-left:auto;font-size:18px}.seal span{opacity:.25}.seal .on{opacity:1}
+.bt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding-bottom:6px}
+.bt button{min-height:40px;font-weight:700}.bt [aria-pressed=true]{background:#433c46}.bt em{font-style:normal;color:#ff8b9b}
+.vp{position:relative;aspect-ratio:2/3;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:8px;margin:0 -6px;--f:13px}
+.vp::-webkit-scrollbar{display:none}
+.map{position:relative;width:200%;aspect-ratio:4/3;background:url("art/club/ghost-1.webp") 0 0/50% 100% no-repeat,url("art/club/ghost-2.webp") 100% 0/50% 100% no-repeat;overflow:hidden}
+.snap{position:absolute;top:0;width:50%;height:100%;scroll-snap-align:start}
+.e{position:absolute;inset:0;width:100%;height:100%}
+.e path{fill:none;stroke:#fff;stroke-opacity:.34;stroke-width:4}.e .go{stroke-opacity:1;stroke-width:6}
+.e text{font:700 28px "Gothic A1",sans-serif;fill:#fff;fill-opacity:.8}
+.n{position:absolute;width:52px;height:44px;transform:translate(-50%,-14px);background:none;border-radius:0;padding:0;z-index:1}
+.n i{position:absolute;left:50%;top:14px;width:15px;height:15px;transform:translate(-50%,-50%);border-radius:50%;background:var(--z);border:2px solid var(--k)}
+.n .nm{position:absolute;left:50%;top:24px;transform:translateX(-50%);font-size:var(--f);font-weight:700;line-height:1.1;white-space:nowrap;letter-spacing:-.03em;text-shadow:0 0 3px #000,0 0 3px #000,0 0 5px #000}
+.n .c{position:absolute;left:calc(50% + 10px);top:14px;transform:translateY(-50%);display:flex;gap:1px;align-items:center;font-size:14px;font-weight:900;line-height:1;text-shadow:0 0 3px #000,0 0 3px #000}
+.n.go i{box-shadow:0 0 0 2px #fff}
+.n.hit .nm{color:#ffd98a}
+.n.three{z-index:2}.n.three .nm{background:var(--r);text-shadow:none;padding:1px 4px;border-radius:3px;color:#fff}
+.n.me{z-index:3}.n.me i{width:23px;height:23px;background:#fff;border-color:var(--k);box-shadow:0 0 0 2px #fff}
+.n.me .c{left:calc(50% + 15px)}.n.me .nm{top:28px}
+.n .hb{position:absolute;right:calc(50% + 11px);top:7px;width:14px;height:14px;fill:#fff;stroke:#000;stroke-width:1.5;paint-order:stroke;overflow:visible}.n.me .hb{right:calc(50% + 16px)}
+.ps{position:absolute;left:50%;bottom:calc(100% - 7px);transform:translateX(-50%);display:flex;gap:1px}.me .ps{bottom:100%}
+.ps span{width:17px;height:17px;border-radius:50%;background:#fff;color:var(--k);font-size:11px;font-weight:900;display:grid;place-items:center;line-height:1;border:1px solid var(--k)}
+.n.me i::after{content:attr(data-t);position:absolute;inset:0;display:grid;place-items:center;font:900 12px/1 "Gothic A1",sans-serif;color:var(--k)}
+@media(max-width:899px){.vp.all{aspect-ratio:4/3;overflow:hidden}.all .map{width:100%}.all .nm,.all .e text,.all .hb{display:none}.all .n{width:24px;height:24px;transform:translate(-50%,-50%)}.all .n i{top:12px;width:9px;height:9px;border-width:1px}.all .n .c{top:12px;left:18px;font-size:10px}.all .n.me i{width:17px;height:17px}.all .n.me .c{left:24px}.all .ps{display:none}}
+.side{display:grid;gap:8px;padding:8px 2px 14px}
+.who{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.who button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px;font-size:14px;font-weight:700;line-height:1.15;padding:0 2px}.who [aria-pressed=true]{background:#433c46}
+.stat{display:flex;justify-content:space-between;align-items:center;font-weight:900}
+.stat button{background:none;padding:0;min-height:32px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#6d646e}
+.hand,.pick{display:flex;flex-wrap:wrap;gap:5px}
+.card{display:flex;align-items:center;gap:5px;min-height:40px;padding:0 10px;font-weight:700;font-size:14px}
+.card.ev{color:#ffd98a}.card[aria-pressed=true]{background:var(--w);color:var(--k)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;position:sticky;bottom:0;background:var(--k);padding:6px 0 10px;margin-bottom:-14px}
+.acts button{min-height:46px;padding:0 14px;font-weight:700;display:flex;gap:6px;align-items:center;flex:1 1 auto;justify-content:center;line-height:1.25}
+.acts button small{display:block;font-weight:500;font-size:13px;color:var(--m)}.main small{color:#5d555e!important}
+.row{flex-wrap:nowrap}.row>button{flex:none}.ax{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}.ax button{white-space:nowrap;flex:1 0 auto;padding:0 11px}
+@media(min-width:900px){.row,.ax{flex-direction:column}.row>button{width:100%}.ax{flex:none;width:100%}}
+.say h3{margin:0 0 4px;font-size:18px;font-weight:900}.say p{margin:0 0 4px;font-size:16px}.say p.bad{color:#ff8b9b}.say .pick{margin-top:8px}
+@media(min-width:900px){.game{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:0 20px;padding:0 20px}.top{grid-column:1/-1;height:56px;font-size:17px}.bt{display:none}.vp{aspect-ratio:4/3;width:min(100%,calc((100dvh - 80px)*4/3));margin:0 auto;overflow:hidden;--f:clamp(12px,1.05vw,16px)}.map{width:100%}.side{align-content:center}}
+@media(max-width:899px){.hand{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -8px;padding:0 8px}.hand .card{flex:none}}
+
+.home p{margin:0 0 8px}
+.lst{display:grid;gap:6px}
+.lst>*{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px 14px;text-align:left;background:var(--s);border-radius:6px}
+.lst b{font-weight:900}
+.lst small{display:block;font-size:14px;color:var(--m)}
+.lst em{flex:none;font-style:normal;font-weight:700}
+.lst .hot{color:#ff8b9b}
+.back{display:inline-block;padding:12px 0;font-weight:700}
+.top a{color:var(--w);text-decoration:none;line-height:42px}
+.who small{display:block;font-size:13px;font-weight:500;color:var(--m)}
+.now{flex:1;display:flex;align-items:center;gap:10px;min-height:46px;font-size:15px;color:var(--m)}
+.now b{flex:none;color:var(--w);font-weight:900}
+.who .on{background:var(--r)!important}
+.who .on small{color:#ffdfe3}
+.now span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100vw - 32px);background:#000;color:#fff;padding:10px 16px;border-radius:6px;font-weight:700;z-index:5}
+#toast:empty{display:none}
+.top>*{white-space:nowrap}
+@media(max-width:374px){.top{gap:9px;font-size:13px}.seal{gap:3px;font-size:15px}}

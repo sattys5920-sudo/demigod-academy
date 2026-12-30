@@ -158,6 +158,43 @@ service cloud.firestore {
       }
     }
 
+    /* ── 잡귀 퇴치 (ghost.html) ─────────────────────
+       방 하나가 문서 하나. m 은 기록 줄이고 뒤에 덧붙이기만 된다. 이겼는지는 저장하지 않고
+       ghost-engine.js 가 기록에서 다시 계산한다. s 는 시작 시각이고 카드 순서가 여기서 나온다. */
+    match /club_ghost/{room} {
+      function was() { return resource.data; }
+      function now() { return request.resource.data; }
+      function mine() { return request.auth.uid; }
+      function changed(keys) { return now().diff(was()).affectedKeys().hasOnly(keys); }
+      function onlyMyName() { return now().names.diff(was().names).affectedKeys().hasOnly([mine()]); }
+      function myName() { return get(/databases/$(database)/documents/club_signups/$(request.auth.uid)).data.name; }
+
+      allow read: if isClubMember() || isClubAdmin();
+      allow create: if isClubMember()
+        && now().keys().hasOnly(['host', 'uids', 'names', 'epi', 'st', 's', 'at', 'm'])
+        && now().host == mine() && now().uids == [mine()]
+        && now().names.keys().hasOnly([mine()]) && now().names[mine()] == myName()
+        && now().epi in [5, 6, 7] && now().st == 'wait' && now().m == []
+        && now().s == request.time && now().at == request.time;
+      allow delete: if signedIn() && was().st == 'wait' && (was().host == mine() || isClubAdmin());
+      allow update: if isClubMember() && now().at == request.time && (
+        /* 들어오기 */
+        (was().st == 'wait' && changed(['uids', 'names', 'at']) && !(mine() in was().uids)
+          && now().uids == was().uids.concat([mine()]) && now().uids.size() <= 4
+          && onlyMyName() && now().names[mine()] == myName())
+        /* 나가기 */
+        || (was().st == 'wait' && changed(['uids', 'names', 'at']) && was().host != mine() && mine() in was().uids
+          && now().uids == was().uids.removeAll([mine()]) && onlyMyName() && !(mine() in now().names))
+        /* 시작 */
+        || (was().st == 'wait' && changed(['st', 's', 'at']) && was().host == mine()
+          && now().st == 'play' && now().s == request.time)
+        /* 두기 */
+        || (was().st == 'play' && changed(['m', 'at']) && mine() in was().uids
+          && now().m.size() > was().m.size() && now().m.size() <= was().m.size() + 20 && now().m.size() <= 3000
+          && (was().m.size() == 0 || now().m[0:was().m.size()] == was().m))
+      );
+    }
+
     /* ── 능력치 (stat.html) ─────────────────────────
        부원들이 서로 보는 이름과 숫자 서른한 개. 무엇을 찍었는지는 users/{uid}/club/stats 에 둔다. */
     match /club_stats/{uid} {

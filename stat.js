@@ -1,4 +1,4 @@
-/* 능력치 화면. 포인트는 처음 받는 것에 아지트 기록을 다시 계산한 것을 더한다 — 따로 적어 두지 않으니 고칠 수도 없다.
+/* 능력치 화면. 포인트는 처음 받는 것에 아지트와 잡귀 퇴치 기록을 다시 계산한 것을 더한다 — 따로 적어 두지 않으니 고칠 수도 없다.
    찍은 것은 users/{uid}/club/stats 에, 부원들이 볼 합계는 club_stats/{uid} 에 둔다. */
 import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import {
@@ -6,13 +6,14 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 import { app, auth } from './firebase-init.js';
 import { replay } from './camp-engine.js';
+import { ghostDays } from './club-points.js';
 import { STATS, N, START, isBase, isSub, subs, step, born, next, spent, values, valid } from './club-stats.js';
 
 const db = getFirestore(app);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const ZERO = STATS.map(() => 0);
-const HINT = '아지트 점수가 오르면 포인트가 생긴다';
+const HINT = '아지트와 잡귀 퇴치에서 포인트가 생긴다';
 
 let uid = null, god = '', name = '', points = 0, game = null;
 let kept = ZERO, add = [...ZERO], mates = [], all = false, busy = false, note = '';
@@ -156,9 +157,9 @@ async function load() {
   if (!a.exists() || !s.exists()) { stop('누구의 후손인지 정해지면 능력치가 생겨요.'); return; }
   const prog = await getDoc(doc(db, 'users', mine, 'club', 'progress'));
   if (!prog.exists() || prog.data().god !== a.data().god) { stop('신화부 첫 화면에서 판정을 먼저 확인해 주세요.'); return; }
-  const camp = await campPoints();
+  const [camp, ghost] = await Promise.all([campPoints(), ghostDays(db, mine)]);
   if (mine !== uid) return;
-  points = START + camp;
+  points = START + camp + [...ghost.values()].reduce((a, b) => a + b, 0);
   if (god !== a.data().god) group = sel = 3 + born(a.data().god).slice(3, 7).indexOf(50);
   god = a.data().god;
   name = s.data().name;
